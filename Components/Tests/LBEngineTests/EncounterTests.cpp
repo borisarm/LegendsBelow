@@ -205,16 +205,16 @@ TEST(EncounterTests, StrikeEnemy_DefensesApply) {
     EncounterContent content;
     auto encounter = MakeEncounter(content);
     const auto id = encounter.Spawn(*content.warrior, { 1.0f, 0.0f }, 0.0f, false);
-    auto piercing = FixedHit(9);
-    piercing.damageType = LB::Combat::DamageType::Piercing;
+    auto bludgeoning = FixedHit(9);
+    bludgeoning.damageType = LB::Combat::DamageType::Bludgeoning;
 
     std::optional<CombatEvent> hit;
-    for (int i = 0; i < 20 && !(hit && hit->result.hit); ++i) hit = encounter.StrikeEnemy(id, piercing, { 0.0f, 0.0f }, 1.5f);
+    for (int i = 0; i < 20 && !(hit && hit->result.hit); ++i) hit = encounter.StrikeEnemy(id, bludgeoning, { 0.0f, 0.0f }, 1.5f);
 
     ASSERT_TRUE(hit && hit->result.hit);
-    // Skeleton warrior: physical armour first, then its piercing resistance
-    const auto resisted = 1.0f - content.warrior->GetResistance(LB::Combat::DamageType::Piercing);
-    ASSERT_LT(resisted, 1.0f);
+    // Skeleton warrior: physical armour first, then its weakness to bludgeoning (a negative resistance)
+    const auto resisted = 1.0f - content.warrior->GetResistance(LB::Combat::DamageType::Bludgeoning);
+    ASSERT_GT(resisted, 1.0f);
     const auto expected = static_cast<std::int32_t>(std::lround(static_cast<float>(9 - content.warrior->physicalArmor) * resisted));
     EXPECT_EQ(hit->result.finalDamage, expected);
 }

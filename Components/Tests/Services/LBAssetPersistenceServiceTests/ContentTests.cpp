@@ -633,7 +633,7 @@ TEST_F(ShippedContentTests, Enemies_SkeletonMinionAndWarrior) {
     EXPECT_EQ(minion->model, "Skeleton_Minion.glb");
     EXPECT_EQ(minion->mainHandModel, "Skeleton_Blade.gltf");
     EXPECT_EQ(minion->damageDice.sides, 4);
-    EXPECT_FLOAT_EQ(minion->GetResistance(DamageType::Piercing), 0.25f);
+    EXPECT_FLOAT_EQ(minion->GetResistance(DamageType::Piercing), 0.0f);   // the crypts were the Rogue's wall
     EXPECT_LT(minion->GetResistance(DamageType::Bludgeoning), 0.0f);   // bones break
 
     const auto* warrior = content_.FindEnemy("enemy_skeleton_warrior");
