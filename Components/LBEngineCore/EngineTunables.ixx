@@ -283,7 +283,9 @@ export namespace LB::Engine {
         static constexpr std::string_view SecretWallModel = "wall_cracked.gltf";
         static constexpr std::string_view CandleModel = "candle.gltf";
         static constexpr std::string_view LitCandleModel = "candle_lit.gltf";
-        static constexpr std::string_view LeverModel = "pillar_decorated.gltf";      // a post, lit red until pulled (placeholder: no lever in the pack)
+        static constexpr std::string_view LeverModel = "lever_up.gltf";              // a lever, its handle back until pulled (Scripts/MakeProps.py)
+        static constexpr std::string_view LeverPulledModel = "lever_down.gltf";      // its handle thrown forward
+        static constexpr std::string_view CrankModel = "crank.gltf";                 // a wheel on an axle, by a chasm
         static constexpr std::string_view WaystoneModel = "floor_tile_big_grate.gltf"; // a grate on the floor, glowing once awake
         static constexpr std::string_view BridgeModel = "floor_wood_small.gltf";       // the planks a crank swings across a chasm
         static constexpr float BridgeSwingSeconds = 1.0f;      // they rise into place

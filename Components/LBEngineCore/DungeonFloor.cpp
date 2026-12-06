@@ -1114,10 +1114,11 @@ namespace LB::Engine {
                 renderingSystem_.DrawParticle(Systems::Rendering::ParticleRenderData{ { trap.center.x, 0.2f, trap.center.y }, 0.35f, { 1.0f, 0.35f, 0.3f, glow }, true });
             }
         }
-        // Levers: a post lit red until pulled, then green
+        // Levers (and cranks by a chasm): the handle back until pulled, lit red, then thrown and green
         for (const auto& lever : session_->features.Levers()) {
             if (!view.Contains(lever.position, 1.0f)) continue;
-            renderingSystem_.DrawModel(Systems::Rendering::ModelRenderData{ ModelOf(LeverModel), { lever.position.x, 0.0f, lever.position.y }, 0.0f, ModelScale * 0.45f, tint });
+            const auto model = session_->features.IsCrank(lever) ? CrankModel : lever.pulled ? LeverPulledModel : LeverModel;
+            renderingSystem_.DrawModel(Systems::Rendering::ModelRenderData{ ModelOf(model), { lever.position.x, 0.0f, lever.position.y }, 0.0f, ModelScale, tint });
             Systems::Rendering::PointLight light{};
             light.position = { lever.position.x, 1.0f, lever.position.y };
             light.color = lever.pulled ? Systems::Rendering::Color{ 0.4f, 1.0f, 0.5f, 1.0f } : Systems::Rendering::Color{ 1.0f, 0.3f, 0.25f, 1.0f };

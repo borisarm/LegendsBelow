@@ -496,3 +496,28 @@ TEST(FeatureTests, Chasms_OnlyFromTheRuins) {
         EXPECT_EQ(GateOf(engine, GateKind::Chasm), nullptr) << seed;
     }
 }
+
+// Their own models (Scripts/MakeProps.py): a lever with its handle back, thrown once pulled; by a
+// chasm, a crank
+TEST(FeatureTests, LeversAndCranks_DrawTheirModels) {
+    const auto drawn = [](std::int32_t depth, GateKind kind, bool pull) {
+        const auto seed = FindFloor(depth, [kind](const GameEngine& engine) { return GateOf(engine, kind) != nullptr; });
+        std::vector<std::string> names;
+        if (seed == 0) return names;
+        GameEngine engine;
+        if (!engine.Initialize(nullptr, 800, 600, EngineOptions{ .contentDirectory = ShippedContentDirectory(), .modelDirectory = ShippedModelDirectory(),
+                                                                 .randomSeed = seed, .dungeon = true })) return names;
+        engine.EnterFloor(depth);
+        const auto lever = engine.GetFeatures().Levers().front();
+        engine.EnterFloorPosition({ lever.position.x + 0.5f, lever.position.y + 0.5f });
+        if (pull) engine.PullLever(0);
+        engine.Tick(OneSixtieth);
+        for (const auto* name : { "lever_up", "lever_down", "crank" }) {
+            if (!DrawsOf(engine, name).empty()) names.emplace_back(name);
+        }
+        return names;
+    };
+    EXPECT_EQ(drawn(5, GateKind::Lever, false), std::vector<std::string>{ "lever_up" });
+    EXPECT_EQ(drawn(5, GateKind::Lever, true), std::vector<std::string>{ "lever_down" });
+    EXPECT_EQ(drawn(8, GateKind::Chasm, false), std::vector<std::string>{ "crank" });
+}
