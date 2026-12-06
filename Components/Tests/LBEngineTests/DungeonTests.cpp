@@ -36,6 +36,52 @@ TEST(WorldMapTests, Move_SlidesAlongTheWall) {
     EXPECT_FLOAT_EQ(slid.y, 1.0f);
 }
 
+namespace {
+    // Small steps straight at a goal, as a body walks; where it ends
+    WorldPoint WalkToward(const WorldMap& world, WorldPoint from, WorldPoint goal, float radius, int steps) {
+        for (int step = 0; step < steps && Encounter::Distance(from, goal) > 0.01f; ++step) {
+            const float dx = goal.x - from.x;
+            const float dy = goal.y - from.y;
+            const float length = std::hypot(dx, dy);
+            const float stride = std::min(length, 0.05f);
+            from = world.Move(from, { dx / length * stride, dy / length * stride }, radius);
+        }
+        return from;
+    }
+}
+
+TEST(WorldMapTests, Move_HeadOnIntoAProp_GoesAroundIt) {
+    // An enemy stood an hour pinned against a pillar, the hero on its other side: walked at dead
+    // on, a prop is passed, never stood against nor walked through
+    auto world = WorldMap::Arena(10.0f, 7.0f);
+    world.AddObstacle({ 0.0f, 0.0f }, 0.6f);
+
+    const auto end = WalkToward(world, { -3.0f, 0.0f }, { 3.0f, 0.0f }, 0.3f, 400);
+
+    EXPECT_LT(Encounter::Distance(end, { 3.0f, 0.0f }), 0.05f);
+}
+
+TEST(WorldMapTests, Move_HeadOnIntoAPropByAWall_GoesTheOpenWay) {
+    // The pillar's left side (as walked) is against the wall: around by the right
+    auto world = WorldMap::Arena(10.0f, 7.0f);
+    world.AddObstacle({ 0.0f, 6.4f }, 0.6f);
+
+    const auto end = WalkToward(world, { -3.0f, 6.4f }, { 3.0f, 6.4f }, 0.3f, 400);
+
+    EXPECT_GT(end.x, 2.9f);
+}
+
+TEST(WorldMapTests, Move_StillNeverIntoAProp) {
+    auto world = WorldMap::Arena(10.0f, 7.0f);
+    world.AddObstacle({ 0.0f, 0.0f }, 0.6f);
+
+    WorldPoint at{ -3.0f, 0.0f };
+    for (int step = 0; step < 200; ++step) {
+        at = world.Move(at, { 0.05f, 0.0f }, 0.3f);
+        ASSERT_GE(Encounter::Distance(at, { 0.0f, 0.0f }), 0.9f - 1e-3f);
+    }
+}
+
 TEST(WorldMapTests, Move_NeverThroughAWall) {
     const auto world = LShapedWorld();
 

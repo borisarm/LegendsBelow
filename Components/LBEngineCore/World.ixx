@@ -79,6 +79,8 @@ export namespace LB::Engine {
     class WorldMap {
     public:
         static constexpr float CellTiles = 2.0f;
+        static constexpr float HeadOnCosine = 0.95f;   // a step this straight into a prop goes around it
+        static constexpr float HeadOnSine = 0.32f;
 
         WorldMap() = default;
 
@@ -205,7 +207,27 @@ export namespace LB::Engine {
                 if (distance >= minimum) continue;
                 const float nx = distance > 1e-4f ? dx / distance : 1.0f;
                 const float ny = distance > 1e-4f ? dy / distance : 0.0f;
-                const WorldPoint out{ obstacle.center.x + nx * minimum, obstacle.center.y + ny * minimum };
+                // Head-on, the push out undoes the step and the body stands pinned (an enemy
+                // against a pillar, for an hour): it goes around instead, turning along the edge
+                // by the step's length, to the side the step leans to (the left when dead on),
+                // or the other side when a wall is there
+                const float length = std::hypot(step.x, step.y);
+                const float along = length > 1e-6f ? (step.x * -ny + step.y * nx) / length : 1.0f;   // the step on the edge's tangent
+                const float into = length > 1e-6f ? -(step.x * nx + step.y * ny) / length : 0.0f;     // and into the obstacle
+                WorldPoint out{ obstacle.center.x + nx * minimum, obstacle.center.y + ny * minimum };
+                if (into > HeadOnCosine && std::abs(along) < HeadOnSine) {
+                    const float side = along < 0.0f ? -1.0f : 1.0f;
+                    for (const float turn : { side, -side }) {
+                        const float angle = turn * length / minimum;
+                        const float c = std::cos(angle);
+                        const float s = std::sin(angle);
+                        const WorldPoint around{ obstacle.center.x + (nx * c - ny * s) * minimum, obstacle.center.y + (nx * s + ny * c) * minimum };
+                        if (CircleFitsCells(around, radius)) {
+                            out = around;
+                            break;
+                        }
+                    }
+                }
                 p = CircleFitsCells(out, radius) ? out : from;
             }
             return p;
