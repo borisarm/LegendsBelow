@@ -286,8 +286,8 @@ export namespace LB::Engine {
         static constexpr std::string_view LeverModel = "lever_up.gltf";              // a lever, its handle back until pulled (Scripts/MakeProps.py)
         static constexpr std::string_view LeverPulledModel = "lever_down.gltf";      // its handle thrown forward
         static constexpr std::string_view CrankModel = "crank.gltf";                 // a wheel on an axle, by a chasm
-        static constexpr std::string_view WaystoneModel = "floor_tile_big_grate.gltf"; // a grate on the floor, glowing once awake
-        static constexpr std::string_view BridgeModel = "floor_wood_small.gltf";       // the planks a crank swings across a chasm
+        static constexpr std::string_view WaystoneModel = "waystone.gltf";            // a dais of runes, glowing once awake (and the portal back)
+        static constexpr std::string_view BridgeModel = "bridge.gltf";                // the planks and rails a crank swings across a chasm cell
         static constexpr float BridgeSwingSeconds = 1.0f;      // they rise into place
         static constexpr float LeverReach = 1.4f;              // tiles: Interact pulls a lever this close
         static constexpr float WaystoneReach = 1.3f;           // ... travels by a waystone, or (the far one) awakens it

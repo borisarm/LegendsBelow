@@ -1,5 +1,5 @@
-# MakeProps.py - builds the dungeon props the KayKit pack lacks (a lever, up and pulled, and a
-# crank) in Blender, coloured from the pack's own palette texture, and writes them to
+# MakeProps.py - builds the dungeon props the KayKit pack lacks (a lever, up and pulled, a crank,
+# the bridge it swings across a chasm, and a waystone) in Blender, coloured from the pack's own palette texture, and writes them to
 # Assets/Models as glTF in KayKit's units (a floor tile is 2 x 2) with KayKit's material.
 #
 #   blender -b --factory-startup --python Scripts/MakeProps.py -- <Assets/Models dir> [preview.png]
@@ -26,6 +26,8 @@ SWATCHES = {
     "wood_red": (2, 0),   # the barrels' warmer wood
     "red": (3, 2),
     "brass": (1, 3),
+    "rope": (1, 1),       # pale tan
+    "rune": (6, 2),       # pale blue, lit by the waystone's light
 }
 
 
@@ -156,6 +158,58 @@ def crank():
     return parts
 
 
+def bridge():
+    """Planks across a chasm cell (4 x 4 units: the corridor runs along y, as a gate spans x), on two
+    beams, with a post at each corner and a rope rail along each side"""
+    parts = []
+    length, width = 4.0, 3.3
+    planks = 10
+    pitch = length / planks
+    for i in range(planks):
+        y = -length / 2 + pitch * (i + 0.5)
+        jitter = 0.05 * ((i * 7) % 3 - 1)              # not quite even, as laid by hand
+        parts.append(box(f"plank{i}", (width + jitter, pitch - 0.05, 0.1), (jitter, y, -0.05), "wood" if i % 3 else "wood_red", 0.02))
+    for x in (-1.15, 1.15):
+        parts.append(box(f"beam{x}", (0.22, length, 0.22), (x, 0, -0.21), "wood_red", 0.03))
+    for x in (-1.6, 1.6):
+        for y in (-1.85, 1.85):
+            parts.append(box(f"post{x}{y}", (0.16, 0.16, 1.05), (x, y, 0.42), "wood_red", 0.03))
+        parts.append(rod(f"rail{x}", 0.035, 3.7, (x, 0, 0.82), (math.radians(90), 0, 0), "rope", 6))
+        parts.append(rod(f"low{x}", 0.03, 3.7, (x, 0, 0.42), (math.radians(90), 0, 0), "rope", 6))
+    return parts
+
+
+def waystone():
+    """A low round dais of stone, a ring of runes set in it, and six short standing stones about it"""
+    parts = []
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=1.3, depth=0.2, location=(0, 0, 0.1))
+    dais = bpy.context.active_object
+    dais.name = "dais"
+    parts.append(finish(dais, "stone", 0.04))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=1.42, depth=0.08, location=(0, 0, 0.04))
+    foot = bpy.context.active_object
+    foot.name = "foot"
+    parts.append(finish(foot, "stone_dark", 0.02))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.85, minor_radius=0.05, major_segments=32, minor_segments=4, location=(0, 0, 0.2))
+    ring = bpy.context.active_object
+    ring.name = "ring"
+    parts.append(finish(ring, "rune", smooth=True))
+    parts.append(rod("heart", 0.28, 0.06, (0, 0, 0.21), (0, 0, 0), "rune", 6))
+    for i in range(6):                                   # runes: short bars set around the ring
+        angle = i * math.pi / 3 + math.pi / 6
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.55 * math.cos(angle), 0.55 * math.sin(angle), 0.21), rotation=(0, 0, angle))
+        glyph = bpy.context.active_object
+        glyph.name = f"glyph{i}"
+        glyph.scale = (0.32, 0.08, 0.05)
+        parts.append(finish(glyph, "rune"))
+    for i in range(6):
+        angle = i * math.pi / 3
+        height = 0.55 + 0.12 * (i % 2)
+        stone = box(f"stone{i}", (0.22, 0.3, height), (1.15 * math.cos(angle), 1.15 * math.sin(angle), 0.2 + height / 2), "stone", 0.05)
+        parts.append(stone)
+    return parts
+
+
 def export(parts, name, material):
     bpy.ops.object.select_all(action="DESELECT")
     for part in parts:
@@ -192,19 +246,22 @@ def preview(objects, path):
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.display.shading.light = "STUDIO"
     scene.display.shading.color_type = "TEXTURE"
-    scene.render.resolution_x = 1200
-    scene.render.resolution_y = 500
+    scene.render.resolution_x = 1600
+    scene.render.resolution_y = 600
     scene.render.film_transparent = False
-    for i, obj in enumerate(objects):
-        obj.location.x = (i - (len(objects) - 1) / 2) * 1.8
-    bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0))
+    widths = [obj.dimensions.x + 0.6 for obj in objects]
+    x = -sum(widths) / 2
+    for obj, w in zip(objects, widths):
+        obj.location.x = x + w / 2
+        x += w
+    bpy.ops.mesh.primitive_plane_add(size=sum(widths) + 4, location=(0, 0, -0.3))
     floor = bpy.context.active_object
     floor.data.materials.append(objects[0].data.materials[0])
     paint(floor, "stone_dark")
-    bpy.ops.object.camera_add(location=(4.2, -6.0, 4.6))
+    bpy.ops.object.camera_add(location=(6.0, -9.0, 7.0))
     camera = bpy.context.active_object
     camera.data.type = "ORTHO"
-    camera.data.ortho_scale = 6.0
+    camera.data.ortho_scale = sum(widths) * 0.85
     direction = (-camera.location.x, -camera.location.y, 0.7 - camera.location.z)
     from mathutils import Vector
     camera.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
@@ -216,7 +273,7 @@ def preview(objects, path):
 clear_scene()
 material = palette_material()
 made = []
-for name, build in (("lever_up", lambda: lever(False)), ("lever_down", lambda: lever(True)), ("crank", crank)):
+for name, build in (("lever_up", lambda: lever(False)), ("lever_down", lambda: lever(True)), ("crank", crank), ("bridge", bridge), ("waystone", waystone)):
     made.append(export(build(), name, material))
     print(f"wrote {name}.gltf")
 if PREVIEW:

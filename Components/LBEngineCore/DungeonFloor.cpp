@@ -1067,18 +1067,13 @@ namespace LB::Engine {
                 continue;
             }
             if (gate.kind == GateKind::Chasm) {
-                // Nothing over the drop; turned, the crank swings planks up across it, settling into place
+                // Nothing over the drop; turned, the crank swings the bridge up across it (along the
+                // way, as the gate would stand across it), settling into place
                 if (!gate.open) continue;
                 const float t = std::min(1.0f, gate.openSeconds / BridgeSwingSeconds);
                 const float rise = 1.0f - (1.0f - t) * (1.0f - t);
-                const auto plank = ModelOf(BridgeModel);
-                const auto corner = session_->world.CellCorner(gate.cellX, gate.cellY);
-                for (std::int32_t dy = 0; dy < static_cast<std::int32_t>(WorldMap::CellTiles); ++dy) {
-                    for (std::int32_t dx = 0; dx < static_cast<std::int32_t>(WorldMap::CellTiles); ++dx) {
-                        renderingSystem_.DrawModel(Systems::Rendering::ModelRenderData{ plank,
-                            { corner.x + static_cast<float>(dx) + 0.5f, -1.5f * (1.0f - rise) - 0.05f, corner.y + static_cast<float>(dy) + 0.5f }, gate.yaw, ModelScale, tint });
-                    }
-                }
+                renderingSystem_.DrawModel(Systems::Rendering::ModelRenderData{ ModelOf(BridgeModel),
+                    { gate.center.x, -1.5f * (1.0f - rise), gate.center.y }, gate.yaw, ModelScale, tint });
                 continue;
             }
             // A gate sinks into the floor, slowing as it goes, grinding up dust
@@ -1127,10 +1122,10 @@ namespace LB::Engine {
             renderingSystem_.DrawLight(light);
             renderingSystem_.DrawParticle(Systems::Rendering::ParticleRenderData{ light.position, 0.12f, { light.color.r, light.color.g, light.color.b, 2.0f }, true });
         }
-        // The portal back (on a resting place): a grate glowing violet, motes rising from it
+        // The portal back (on a resting place): a waystone glowing violet, motes rising from it
         if (session_->portal && session_->restFloor && view.Contains(session_->portal->gate, 1.5f)) {
             const auto gate = session_->portal->gate;
-            renderingSystem_.DrawModel(Systems::Rendering::ModelRenderData{ ModelOf(WaystoneModel), { gate.x, 0.01f, gate.y }, 0.0f, ModelScale * 0.6f, tint });
+            renderingSystem_.DrawModel(Systems::Rendering::ModelRenderData{ ModelOf(WaystoneModel), { gate.x, 0.0f, gate.y }, 0.0f, ModelScale * 0.85f, tint });
             Systems::Rendering::PointLight light{};
             light.position = { gate.x, 0.5f, gate.y };
             light.color = { 0.7f, 0.45f, 1.0f, 1.0f };
@@ -1145,11 +1140,11 @@ namespace LB::Engine {
                                                                                       0.07f, { 0.75f, 0.5f, 1.0f, 2.0f * (1.0f - phase) }, true });
             }
         }
-        // Waystones: a grate on the floor, dim asleep, glowing awake
+        // Waystones: a dais of runes, dim asleep, glowing awake
         const bool awake = session_->features.WaystonesAwake();
         for (const auto& stone : session_->features.Waystones()) {
             if (!view.Contains(stone.position, 1.5f)) continue;
-            renderingSystem_.DrawModel(Systems::Rendering::ModelRenderData{ ModelOf(WaystoneModel), { stone.position.x, 0.01f, stone.position.y }, 0.0f, ModelScale * 0.6f, tint });
+            renderingSystem_.DrawModel(Systems::Rendering::ModelRenderData{ ModelOf(WaystoneModel), { stone.position.x, 0.0f, stone.position.y }, 0.0f, ModelScale * 0.85f, tint });
             Systems::Rendering::PointLight light{};
             light.position = { stone.position.x, 0.4f, stone.position.y };
             light.color = { 0.45f, 0.75f, 1.0f, 1.0f };

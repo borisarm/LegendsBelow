@@ -498,7 +498,7 @@ TEST(FeatureTests, Chasms_OnlyFromTheRuins) {
 }
 
 // Their own models (Scripts/MakeProps.py): a lever with its handle back, thrown once pulled; by a
-// chasm, a crank
+// chasm, a crank, and once turned the bridge (one, across the chasm's cell)
 TEST(FeatureTests, LeversAndCranks_DrawTheirModels) {
     const auto drawn = [](std::int32_t depth, GateKind kind, bool pull) {
         const auto seed = FindFloor(depth, [kind](const GameEngine& engine) { return GateOf(engine, kind) != nullptr; });
@@ -509,15 +509,34 @@ TEST(FeatureTests, LeversAndCranks_DrawTheirModels) {
                                                                  .randomSeed = seed, .dungeon = true })) return names;
         engine.EnterFloor(depth);
         const auto lever = engine.GetFeatures().Levers().front();
-        engine.EnterFloorPosition({ lever.position.x + 0.5f, lever.position.y + 0.5f });
         if (pull) engine.PullLever(0);
+        // by the lever; by a turned crank's chasm, the bridge's end (where the crank is out of sight)
+        const auto at = pull && kind == GateKind::Chasm ? engine.GetFeatures().Gates()[lever.gate].center : lever.position;
+        engine.EnterFloorPosition({ at.x + 0.5f, at.y + 0.5f });
         engine.Tick(OneSixtieth);
-        for (const auto* name : { "lever_up", "lever_down", "crank" }) {
-            if (!DrawsOf(engine, name).empty()) names.emplace_back(name);
+        for (const auto* name : { "lever_up", "lever_down", "crank", "bridge" }) {
+            for (std::size_t i = 0; i < DrawsOf(engine, name).size(); ++i) names.emplace_back(name);
         }
         return names;
     };
     EXPECT_EQ(drawn(5, GateKind::Lever, false), std::vector<std::string>{ "lever_up" });
     EXPECT_EQ(drawn(5, GateKind::Lever, true), std::vector<std::string>{ "lever_down" });
     EXPECT_EQ(drawn(8, GateKind::Chasm, false), std::vector<std::string>{ "crank" });
+    EXPECT_EQ(drawn(8, GateKind::Chasm, true), std::vector<std::string>{ "bridge" });
+}
+
+// The waystones (Scripts/MakeProps.py): a dais of runes at each of the floor's two
+TEST(FeatureTests, Waystones_DrawTheirModel) {
+    const auto seed = FindFloor(3, [](const GameEngine& engine) { return engine.GetFeatures().Waystones().size() == 2; });
+    ASSERT_NE(seed, 0u);
+    GameEngine engine;
+    ASSERT_TRUE(engine.Initialize(nullptr, 800, 600, EngineOptions{ .contentDirectory = ShippedContentDirectory(), .modelDirectory = ShippedModelDirectory(),
+                                                                    .randomSeed = seed, .dungeon = true }));
+    engine.EnterFloor(3);
+    const auto stone = engine.GetFeatures().Waystones().front().position;
+    engine.EnterFloorPosition({ stone.x + 1.0f, stone.y + 1.0f });
+    engine.Tick(OneSixtieth);
+    const auto draws = DrawsOf(engine, "waystone");
+    ASSERT_FALSE(draws.empty());
+    EXPECT_TRUE(std::ranges::any_of(draws, [&](const ModelRenderData& draw) { return draw.position.x == stone.x && draw.position.z == stone.y; }));
 }
