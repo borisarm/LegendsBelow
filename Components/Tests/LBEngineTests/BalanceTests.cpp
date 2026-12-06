@@ -435,6 +435,7 @@ namespace {
         // Along the floor's flow field (built again when the goal moves)
         void GoTo(WorldPoint goal) {
             if (!goalSet_ || Encounter::Distance(goal, goal_) > 1.0f) {
+                closest_ = 1e9f;
                 world_.BuildFlowField(goal);
                 goal_ = goal;
                 goalSet_ = true;
@@ -442,7 +443,28 @@ namespace {
             const auto at = engine_.GetPlayerPosition();
             const auto next = world_.NextWaypoint(at);
             const bool sameRoom = world_.RoomAt(at) >= 0 && world_.RoomAt(at) == world_.RoomAt(goal);
-            SteerToward(engine_, next && !sameRoom ? *next : goal);
+            auto target = next && !sameRoom ? *next : goal;
+            // Pinned head-on against a prop (sight passes over it, the flow field does not see it):
+            // a moment's sidestep, as a player would walk around it (seed 3 stood an hour behind
+            // a pillar from a skeleton rogue pinned on its other side). Across rooms the flow
+            // field leads, and a path's detours take it farther from the goal for a while
+            const float left = Encounter::Distance(at, goal);
+            if (!sameRoom || left <= 1.5f || left < closest_ - 0.1f) {
+                closest_ = left;
+                stuckSteps_ = 0;
+            }
+            else if (++stuckSteps_ >= StuckSteps) {
+                sidestepSteps_ = SidestepSteps;
+                stuckSteps_ = 0;
+                closest_ = left;
+            }
+            if (sidestepSteps_ > 0) {
+                --sidestepSteps_;
+                const float dx = target.x - at.x;
+                const float dy = target.y - at.y;
+                target = { at.x - dy + dx * 0.3f, at.y + dx + dy * 0.3f };
+            }
+            SteerToward(engine_, target);
         }
 
         GameEngine& engine_;
@@ -466,6 +488,11 @@ namespace {
         std::int64_t optionalSteps_{0};
         std::int32_t potionWait_{0};
         std::int32_t kiteSteps_{0};
+        static constexpr std::int32_t StuckSteps = 30;      // half a second without getting closer
+        static constexpr std::int32_t SidestepSteps = 30;
+        float closest_{1e9f};
+        std::int32_t stuckSteps_{0};
+        std::int32_t sidestepSteps_{0};
         std::int32_t potions_{0};
         std::int64_t steps_{0};
     };
@@ -510,9 +537,9 @@ namespace {
     constexpr std::int32_t RestingPlace = GameEngine::BossFloorInterval + 1;
     constexpr float BudgetMinutes = 20.0f;
     constexpr std::int32_t MostDeaths = 15;
-    // The bot's Rogue sets up no sneak attacks (the class's strength): it dies most, and varies most
-    // with the floors' layouts (5 to 11 deaths over six seeds; 5 to 25 while the crypts' skeletons
-    // resisted piercing, all the Rogue deals)
+    // The Rogue dies most, and varies most with the floors' layouts, nearly all of it on depth 3
+    // before Smoke Bomb (level 3) and a companion: 2 to 12 deaths over six seeds (5 to 11 while
+    // Smoke Bomb opened at level 5; 5 to 25 while the crypts' skeletons resisted piercing)
     constexpr std::int32_t MostRogueDeaths = 35;
 }
 
@@ -552,7 +579,7 @@ namespace {
     constexpr std::int32_t SecondRestingPlace = 2 * GameEngine::BossFloorInterval + 1;
     constexpr float SecondBudgetMinutes = 30.0f;
     // At the last pass: Warrior 0, Mage 2, Rogue 9, Cleric 3, Necromancer 0 deaths, level 9 or
-    // 10, 9.4 to 17.4 minutes; over six seeds the others died 0 to 9 times, the Rogue 5 to 11
+    // 10, 9.4 to 17.4 minutes; over six seeds the others died 0 to 9 times, the Rogue 2 to 12
     constexpr std::int32_t MostSecondTierDeaths = 30;
     constexpr std::int32_t MostRogueSecondTierDeaths = 40;
 }

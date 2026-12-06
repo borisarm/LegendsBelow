@@ -868,7 +868,7 @@
       "Damage"
     ],
     "requiredClass": "Rogue",
-    "requiredLevel": 3,
+    "requiredLevel": 5,
     "manaCost": 4,
     "castTimeSeconds": 0.2,
     "cooldownSeconds": 6.0,
@@ -887,7 +887,7 @@
       "Control"
     ],
     "requiredClass": "Rogue",
-    "requiredLevel": 5,
+    "requiredLevel": 3,
     "manaCost": 6,
     "castTimeSeconds": 0.2,
     "cooldownSeconds": 15.0,

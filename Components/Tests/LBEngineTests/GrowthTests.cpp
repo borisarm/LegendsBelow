@@ -67,10 +67,10 @@ TEST(GrowthTests, LevelUp_ABannerWithWhatWasGained) {
     EXPECT_EQ(card->title, "LEVEL 3");
     EXPECT_EQ(card->subtitle, "Rogue");
     EXPECT_TRUE(std::ranges::any_of(card->lines, [](const std::string& line) { return line.find("hit points") != std::string::npos; }));
-    EXPECT_NE(std::ranges::find(card->lines, "New: Fan of Knives"), card->lines.end());
+    EXPECT_NE(std::ranges::find(card->lines, "New: Smoke Bomb"), card->lines.end());
     RunSteps(engine, 120);   // drawn across the screen, its lines appearing one after another
     EXPECT_TRUE(std::ranges::any_of(engine.GetRendering().GetQueuedText(), [](const auto& t) { return t.text == "LEVEL 3"; }));
-    EXPECT_TRUE(std::ranges::any_of(engine.GetRendering().GetQueuedText(), [](const auto& t) { return t.text == "New: Fan of Knives"; }));
+    EXPECT_TRUE(std::ranges::any_of(engine.GetRendering().GetQueuedText(), [](const auto& t) { return t.text == "New: Smoke Bomb"; }));
 
     RunSteps(engine, static_cast<int>((Fanfare::InSeconds + Fanfare::HoldSeconds + Fanfare::OutSeconds) * 60.0f));
     EXPECT_EQ(engine.GetFanfare().Current(), nullptr);   // gone again

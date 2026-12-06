@@ -26,7 +26,7 @@ TEST(RogueTests, Kit_DaggerBowAndFourAbilities) {
 
     EXPECT_EQ(engine.GetPlayerWeapon()->category, LB::Combat::WeaponType::Dagger);
     EXPECT_EQ(engine.CountItem(GameEngine::StartingBow), 1);
-    ASSERT_EQ(engine.GetSpellBar().size(), 4u);   // and Fan of Knives (3), Smoke Bomb (5)
+    ASSERT_EQ(engine.GetSpellBar().size(), 4u);   // and Smoke Bomb (3), Fan of Knives (5)
     EXPECT_TRUE(engine.GetSpellBar()[0]->IsDash());
     EXPECT_TRUE(engine.GetSpellBar()[1]->IsShadowstep());
 }
