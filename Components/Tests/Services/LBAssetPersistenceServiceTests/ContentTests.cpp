@@ -80,7 +80,7 @@ TEST_F(ShippedContentTests, ArcaneBolt_FieldsMapped) {
     EXPECT_TRUE(spell->HasCategory(SpellCategory::Damage));
     ASSERT_TRUE(spell->requiredClass.has_value());
     EXPECT_EQ(*spell->requiredClass, CharacterClass::Mage);
-    EXPECT_EQ(spell->manaCost, 6);
+    EXPECT_EQ(spell->manaCost, 4);
     EXPECT_FLOAT_EQ(spell->castTimeSeconds, 0.5f);
     EXPECT_FLOAT_EQ(spell->range, 12.0f);
     EXPECT_EQ(spell->baseDamage, 8);
@@ -164,7 +164,7 @@ TEST_F(ShippedContentTests, SpellRepository_OverShippedContent) {
     auto spell = repo->GetSpell(bolt->id);
     ASSERT_TRUE(spell.has_value());
     EXPECT_EQ(spell->name, "Arcane Bolt");
-    EXPECT_EQ(spell->manaCost, 6);
+    EXPECT_EQ(spell->manaCost, 4);
     EXPECT_EQ(spell->baseDamage, 8);
 
     // Warriors get their own martial abilities and the spells without a class restriction

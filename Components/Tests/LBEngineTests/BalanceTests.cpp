@@ -52,6 +52,30 @@ namespace {
         return seed;
     }
 
+    // LB_BALANCE_TRACE set: each death is printed with its depth, the hero's level and hit points,
+    // and the enemies awake within 8 tiles (where a class dies, and to what)
+    bool BalanceTrace() {
+        char* text = nullptr;
+        std::size_t length = 0;
+        const bool set = _dupenv_s(&text, &length, "LB_BALANCE_TRACE") == 0 && text;
+        std::free(text);
+        return set;
+    }
+
+    void TraceDeath(const GameEngine& engine) {
+        const auto at = engine.GetPlayerPosition();
+        std::map<std::string, std::int32_t> near;
+        for (const auto& enemy : engine.GetEncounter().GetEnemies()) {
+            const bool awake = enemy.state == EnemyState::Chasing || enemy.state == EnemyState::Attacking;
+            if (!enemy.IsTargetable() || !awake || Encounter::Distance(at, enemy.position) > 8.0f || !enemy.definition) continue;
+            ++near[enemy.definition->key];
+        }
+        std::string around;
+        for (const auto& [id, count] : near) around += " " + id + " x" + std::to_string(count);
+        std::printf("[ DEATH    ] cycle %d depth %d, level %d, %d hit points, %d allies:%s\n", engine.GetCycle(), engine.GetDepth(), PlayerLevel(engine),
+                    PlayerMaxHitPoints(engine), static_cast<std::int32_t>(engine.GetAllies().Allies().size()), around.c_str());
+    }
+
     // Rooms the bot must clear (their enemies keep the way down shut)
     bool IsFightingRoom(LB::Dungeon::RoomType type) {
         using LB::Dungeon::RoomType;
@@ -435,7 +459,10 @@ namespace {
         for (; step < budget && engine.GetDepth() < depth; ++step) {
             bot.Step();
             engine.Tick(OneSixtieth);
-            if (alive && !engine.IsPlayerAlive()) ++report.deaths;
+            if (alive && !engine.IsPlayerAlive()) {
+                ++report.deaths;
+                if (BalanceTrace()) TraceDeath(engine);
+            }
             alive = engine.IsPlayerAlive();
         }
         bot.Release();
@@ -637,7 +664,10 @@ namespace {
                 bot.Step();
             }
             engine.Tick(OneSixtieth);
-            if (alive && !engine.IsPlayerAlive()) ++deaths;
+            if (alive && !engine.IsPlayerAlive()) {
+                ++deaths;
+                if (BalanceTrace()) TraceDeath(engine);
+            }
             alive = engine.IsPlayerAlive();
             if (!report.fourthRest.reached && engine.GetCycle() == 0 && engine.GetDepth() == FourthRestingPlace) mark(report.fourthRest);
             if (engine.GetCycle() == 1 && engine.GetDepth() == RestingPlace) mark(report.newGamePlus);

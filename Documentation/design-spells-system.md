@@ -150,7 +150,7 @@ Level 1:
 - `Arcane Bolt` – single-target magic damage.
   - Base: 8
   - Coeff: 0.8
-  - Cost: 10 MP
+  - Cost: 4 MP (10 in the first draft, 6 at first built: a new mage ran dry after two or three bolts and fought on with the wand)
   - Cast Time: 0.5s
   - Cooldown: 0s (spammable basic attack replacement)
 

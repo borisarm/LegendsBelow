@@ -7,7 +7,7 @@
     "categories": ["Damage"],
     "requiredClass": "Mage",
     "requiredLevel": 1,
-    "manaCost": 6,
+    "manaCost": 4,
     "castTimeSeconds": 0.5,
     "cooldownSeconds": 0.0,
     "range": 12.0,

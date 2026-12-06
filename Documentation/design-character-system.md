@@ -240,28 +240,29 @@ Rogue trees:
 | Lvl | Max HP Gain | Max MP Gain | Melee Atk Bonus | Ranged/Spell Atk Bonus | Phys Save Bonus | Mental Save Bonus |
 |-----|-------------|-------------|-----------------|------------------------|-----------------|-------------------|
 | 1   | 10          | 10          | +0              | +2                     | +0              | +2                |
-| 2   | +4          | +8          | +0              | +0                     | +0              | +0                |
-| 3   | +4          | +8          | +0              | +1                     | +0              | +0                |
-| 4   | +4          | +8          | +0              | +0                     | +0              | +1                |
-| 5   | +4          | +8          | +0              | +1                     | +0              | +0                |
-| 6   | +4          | +8          | +0              | +0                     | +0              | +1                |
-| 7   | +4          | +8          | +0              | +1                     | +0              | +0                |
-| 8   | +4          | +8          | +0              | +0                     | +0              | +1                |
-| 9   | +4          | +8          | +0              | +1                     | +0              | +0                |
-| 10  | +4          | +8          | +0              | +0                     | +0              | +1                |
-| 11  | +5          | +9          | +0              | +1                     | +0              | +0                |
-| 12  | +5          | +9          | +0              | +0                     | +0              | +1                |
-| 13  | +5          | +9          | +0              | +1                     | +0              | +0                |
-| 14  | +5          | +9          | +0              | +0                     | +0              | +1                |
-| 15  | +5          | +9          | +0              | +1                     | +0              | +0                |
-| 16  | +5          | +9          | +0              | +0                     | +0              | +1                |
-| 17  | +5          | +9          | +0              | +1                     | +0              | +0                |
-| 18  | +5          | +9          | +0              | +0                     | +0              | +1                |
-| 19  | +5          | +9          | +0              | +1                     | +0              | +0                |
-| 20  | +5          | +9          | +0              | +0                     | +0              | +1                |
+| 2   | +5          | +8          | +0              | +0                     | +0              | +0                |
+| 3   | +5          | +8          | +0              | +1                     | +0              | +0                |
+| 4   | +5          | +8          | +0              | +0                     | +0              | +1                |
+| 5   | +5          | +8          | +0              | +1                     | +0              | +0                |
+| 6   | +5          | +8          | +0              | +0                     | +0              | +1                |
+| 7   | +5          | +8          | +0              | +1                     | +0              | +0                |
+| 8   | +5          | +8          | +0              | +0                     | +0              | +1                |
+| 9   | +5          | +8          | +0              | +1                     | +0              | +0                |
+| 10  | +5          | +8          | +0              | +0                     | +0              | +1                |
+| 11  | +6          | +9          | +0              | +1                     | +0              | +0                |
+| 12  | +6          | +9          | +0              | +0                     | +0              | +1                |
+| 13  | +6          | +9          | +0              | +1                     | +0              | +0                |
+| 14  | +6          | +9          | +0              | +0                     | +0              | +1                |
+| 15  | +6          | +9          | +0              | +1                     | +0              | +0                |
+| 16  | +6          | +9          | +0              | +0                     | +0              | +1                |
+| 17  | +6          | +9          | +0              | +1                     | +0              | +0                |
+| 18  | +6          | +9          | +0              | +0                     | +0              | +1                |
+| 19  | +6          | +9          | +0              | +1                     | +0              | +0                |
+| 20  | +6          | +9          | +0              | +0                     | +0              | +1                |
 
 Notes:
-- Mages have the lowest HP progression but highest MP and Mental saves.
+- Mages have the lowest HP progression (with the Necromancer, who has more CON) but highest MP and Mental saves.
+- Hit points: +5 a level (+6 from level 11), a point above the first draft: at +4 the mage died most of any class, nearly all of it on the floors before the first resting place at levels 3 to 6 (the balance bot: 6 to 26 deaths by depth 13 over six seeds; 2 to 11 with this and Arcane Bolt at 4 MP).
 - "Ranged/Spell Atk Bonus" applies to spell hit chance or save DC where appropriate.
 
 Spell schools:

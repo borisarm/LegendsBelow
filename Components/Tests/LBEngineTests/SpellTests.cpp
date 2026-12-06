@@ -296,7 +296,7 @@ TEST(GameEngineMageTests, NotEnoughMana_SaysSoAndDoesNotCast) {
     GameEngine engine;
     InitializeMage(engine);
     const auto& bolt = *engine.GetSpellBar()[0];
-    for (int cast = 0; cast < 2; ++cast) {           // two bolts spend most of a new mage's mana
+    for (int cast = 0; cast < 10 && PlayerMana(engine) >= bolt.manaCost; ++cast) {   // bolts until the mana runs short
         TapKey(engine, Keys::FromChar('1'));
         engine.Tick(OneSixtieth);
         RunSteps(engine, static_cast<int>(bolt.castTimeSeconds * 60.0f));
