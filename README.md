@@ -2,6 +2,8 @@
 
 An isometric, D&D-inspired dungeon crawler for Xbox and Windows, built on a custom C++20 engine using DirectX 12 and the Microsoft GDK.
 
+![A Mage's Fireball bursting over two skeletons in the crypts](Documentation/screenshots/fireball.jpg)
+
 | | |
 |---|---|
 | **Genre** | Isometric dungeon crawler / action RPG (real-time with tactical pause) |
@@ -9,6 +11,17 @@ An isometric, D&D-inspired dungeon crawler for Xbox and Windows, built on a cust
 | **Language** | C++20 with modules |
 | **Graphics** | DirectX 12 |
 | **Architecture** | Layered / clean architecture with domain-driven design |
+
+## Screenshots
+
+| | |
+|---|---|
+| ![A Warrior's Cleave in the crypts](Documentation/screenshots/cleave.jpg) | ![The resting place in the caves: the merchant, the shrine, and a Rogue](Documentation/screenshots/resting-place.jpg) |
+| A Warrior's Cleave in the crypts | The caves' resting place: the merchant and the shrine |
+| ![A room in the ruins, with a waystone](Documentation/screenshots/ruins-waystone.jpg) | ![The Archive's shelves of books, a Mage at level 15](Documentation/screenshots/archive.jpg) |
+| The ruins, with a waystone | The Archive, the last tier |
+| ![The character screen of a Necromancer](Documentation/screenshots/character-screen.jpg) | ![The title menu](Documentation/screenshots/title.jpg) |
+| The character screen: attributes, path, spells, gear | The title menu |
 
 ## Repository Layout
 
@@ -30,7 +43,7 @@ Assets/Fonts/              MedievalSharp (SIL Open Font License)
 Assets/Sounds/             Kenney Impact Sounds and RPG Audio (CC0)
 Assets/UI/                 Menu frames: Kenney Fantasy UI Borders (CC0)
 Assets/Music/              Music tracks; see Assets/Music/CREDITS.txt (one is CC-BY: credit required)
-Documentation/             Game design and architecture documents
+Documentation/             Game design and architecture documents; screenshots/ for the README
 ```
 
 ## Status
