@@ -503,7 +503,7 @@ namespace {
 
     // Every class clears the first tier, its boss included, in time. The bot charges in and sets up
     // no sneak attacks, so it dies more than a player would: the cap catches a class that got much
-    // harder (at the last pass: Warrior 0, Mage 3, Rogue 13, Cleric 0, Necromancer 0 deaths, level
+    // harder (at the last pass: Warrior 0, Mage 3, Rogue 13, Cleric 3, Necromancer 0 deaths, level
     // 5; 4.0 to 10.6 minutes; over six seeds the others died 0 to 7 times. On seed 2 the Cleric
     // once died 14 times at the Necromancer and ran out of time: its Smites went into the raised
     // minions, the nearest, until its mana ran out; the bot now aims at the summoner)
@@ -550,7 +550,7 @@ TEST(BalanceTests, Necromancer_ClearsTheFirstTier) {
 namespace {
     constexpr std::int32_t SecondRestingPlace = 2 * GameEngine::BossFloorInterval + 1;
     constexpr float SecondBudgetMinutes = 30.0f;
-    // At the last pass: Warrior 0, Mage 12, Rogue 13, Cleric 0, Necromancer 0 deaths, level 9 or
+    // At the last pass: Warrior 0, Mage 12, Rogue 13, Cleric 4, Necromancer 0 deaths, level 9 or
     // 10, 9.4 to 17.7 minutes; over six seeds the others died 0 to 12 times, the Rogue 5 to 25
     constexpr std::int32_t MostSecondTierDeaths = 30;
     constexpr std::int32_t MostRogueSecondTierDeaths = 40;
@@ -590,9 +590,9 @@ TEST(BalanceTests, Necromancer_ClearsTheSecondTier) {
 namespace {
     constexpr std::int32_t ThirdRestingPlace = 3 * GameEngine::BossFloorInterval + 1;
     constexpr float ThirdBudgetMinutes = 45.0f;
-    // At the last pass: Warrior 0, Mage 12, Rogue 13, Cleric 0, Necromancer 0 deaths, level 14
-    // (the third item tier's levels), 16.7 to 29.5 minutes; over six seeds 0 to 25 deaths, the
-    // Cleric slowest (29.5 to 38.4 minutes)
+    // At the last pass: Warrior 0, Mage 12, Rogue 13, Cleric 4, Necromancer 0 deaths, level 14
+    // (the third item tier's levels), 16.7 to 29.8 minutes; over six seeds 0 to 25 deaths, the
+    // Cleric slowest (25.4 to 35.4 minutes)
     constexpr std::int32_t MostThirdTierDeaths = 45;
 }
 
@@ -632,8 +632,8 @@ TEST(BalanceTests, Necromancer_ClearsTheThirdTier) {
 namespace {
     constexpr std::int32_t FourthRestingPlace = 4 * GameEngine::BossFloorInterval + 1;
     constexpr float FourthBudgetMinutes = 60.0f;
-    // At the last pass: Warrior 0, Mage 12, Rogue 13, Cleric 0, Necromancer 0 deaths, level 19
-    // (the cap is 20); over six seeds 0 to 25 deaths, 22.4 to 52.5 minutes (the Cleric 41.4 to 52.5)
+    // At the last pass: Warrior 0, Mage 12, Rogue 13, Cleric 4, Necromancer 0 deaths, level 19
+    // (the cap is 20); over six seeds 0 to 25 deaths, 22.4 to 47.4 minutes (the Cleric 34.2 to 47.4)
     constexpr std::int32_t MostFourthTierDeaths = 60;
     // From the fourth resting place to the victory. The hall's boss starts over whenever the hero
     // falls, so it must be won in one life. At the last pass (450 hit points): Warrior 1.3, Mage

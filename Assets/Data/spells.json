@@ -516,7 +516,7 @@
     "requiredLevel": 1,
     "manaCost": 6,
     "castTimeSeconds": 0.6,
-    "cooldownSeconds": 1.5,
+    "cooldownSeconds": 0.75,
     "range": 6.0,
     "baseDamage": 10,
     "powerCoefficient": 0.8,
