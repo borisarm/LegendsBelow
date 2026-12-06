@@ -144,6 +144,30 @@ TEST(ClericTests, HealingCircle_LiftsAHindrance) {
     EXPECT_FALSE(engine.GetPlayerStatuses().Has("status_slow_basic"));
 }
 
+TEST(ClericTests, RadiantSurge_BurstsAtTheTargetAndHealsTheCaster) {
+    GameEngine engine;
+    InitializeAs(engine, LB::Character::CharacterClass::Cleric);
+    for (int i = 0; i < 20 && PlayerLevel(engine) < 5; ++i) engine.GrantExperience(400);   // level 5: the surge opens
+    engine.Tick(OneSixtieth);
+    ASSERT_GE(PlayerLevel(engine), 5);
+    const auto& surge = *engine.GetSpellBar()[3];
+    ASSERT_EQ(surge.key, "spell_holy_radiant_surge_l2");
+    ASSERT_TRUE(surge.IsTargetedBurst());
+    const auto first = *engine.SpawnEnemy(GameEngine::HeavyEnemy, { 5.0f, 0.0f });
+    const auto second = *engine.SpawnEnemy(GameEngine::HeavyEnemy, { 5.0f, 1.2f });
+    const auto firstBefore = engine.GetEncounter().FindEnemy(first)->hitPoints;
+    const auto secondBefore = engine.GetEncounter().FindEnemy(second)->hitPoints;
+    engine.DamagePlayer(10);
+    const auto hurt = PlayerHitPoints(engine);
+
+    Cast(engine, '4');
+    RunSteps(engine, static_cast<int>(surge.castTimeSeconds * 60.0f) + 1);
+
+    EXPECT_LT(engine.GetEncounter().FindEnemy(first)->hitPoints, firstBefore);
+    EXPECT_LT(engine.GetEncounter().FindEnemy(second)->hitPoints, secondBefore);   // the one beside it too
+    EXPECT_GT(PlayerHitPoints(engine), hurt);
+}
+
 // ============================================================================
 // Choosing them
 // ============================================================================

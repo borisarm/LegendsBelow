@@ -125,7 +125,7 @@ The core experience emphasizes:
 
 3. **Mage** – Ranged magical glass cannon.
    - **Role:** AoE damage, battlefield control.
-   - **Starting Stats:** STR 8, DEX 10, CON 10, INT 16, WIS 12, CHA 12.
+   - **Starting Stats:** STR 8, DEX 10, CON 12, INT 16, WIS 12, CHA 10 (CON was 10 and CHA 12 in the first draft: the mage died most of any class, to melee closing in on the early floors).
    - **Armor Proficiency:** Cloth only.
    - **Weapon Proficiency:** Staves, wands, daggers.
    - **Resource:** Mana (MP).

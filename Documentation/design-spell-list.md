@@ -73,7 +73,7 @@ This file lists example spells by school and level. Values are design placeholde
 - Minor Cure – small heal that removes one minor debuff.
 
 **Level 2**
-- Radiant Surge – cone of radiant damage and small self-heal.
+- Radiant Surge – cone of radiant damage and small self-heal. As built: a burst of 2.5 tiles where the target stands (no cones yet), healing the caster; on the Cleric's bar from level 5 in Turn Undead's place (Turn Undead stays in the spellbook). Without it the Cleric had no area damage and was the slowest class by half again.
 - Bless – party-wide buff to hit and saves.
 
 **Level 3**

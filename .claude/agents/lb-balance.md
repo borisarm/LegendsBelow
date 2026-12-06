@@ -19,7 +19,7 @@ The default seed is 7. Other seeds through the environment: `$env:LB_BALANCE_SEE
 Each test prints one `[ BALANCE  ]` line per milestone (each resting place, the final fight, New Game+1's first tier): deaths, potions, gates, allies, level, minutes. `PerformanceTests.*` print `[ PERF     ]` lines (a step's average and worst time); run them if asked.
 
 ## Baseline
-The last recorded results are in `CHANGELOG.md` under `[Unreleased]` (search "Balance" and "six seeds"): e.g. deaths by the fourth resting place (depth 13), Warrior 0–5, Mage 4–12, Rogue 5–25, Cleric 0–4, Necromancer 0–6; every class wins the final fight and New Game+1's first tier without a death; the Cleric is the slowest (34–47 minutes to depth 13 of a 60-minute budget, the others 22–35). The bot aims damage spells at summoners (`SummonerInReach`). Design targets are in `Documentation/design-*.md`.
+The last recorded results are in `CHANGELOG.md` under `[Unreleased]` (search "Balance" and "six seeds"): e.g. deaths by the fourth resting place (depth 13), Warrior 0–5, Mage 2–9, Rogue 5–25, Cleric 0–3, Necromancer 0–6; 20.7–34.9 minutes to depth 13 (budget 60); every class wins the final fight and New Game+1's first tier without a death. The Rogue dies most (the bot sets up no sneak attacks). The bot aims damage spells at summoners (`SummonerInReach`). Design targets are in `Documentation/design-*.md`.
 
 ## Report
 A table: class × seed × milestone with deaths / level / minutes, failures (a test timing out or a cap exceeded) first, then the change against the baseline and which class or tier moved. Do not speculate beyond the data; say which seeds were run.

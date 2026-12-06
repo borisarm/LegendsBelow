@@ -418,6 +418,7 @@
     "castTimeSeconds": 1.0,
     "cooldownSeconds": 10.0,
     "range": 8.0,
+    "radius": 2.5,
     "baseDamage": 18,
     "powerCoefficient": 0.9,
     "damageType": "Radiant",

@@ -625,7 +625,12 @@ namespace LB::Engine {
             }
         }
         else if (spell.IsTargetedBurst()) {
-            if (target) takeEvents(session_->encounter.CastBurst(payload, target->position));
+            // A burst where the target stands (and the caster healed, when the spell heals too:
+            // Radiant Surge, design-spell-list.md 2.1)
+            if (target) {
+                takeEvents(session_->encounter.CastBurst(payload, target->position));
+                if (spell.baseHeal > 0) HealPlayer(heal);
+            }
         }
         else if (spell.IsMissile()) {
             auto direction = Forward(session_->playerFacingYaw);
