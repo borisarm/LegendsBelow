@@ -597,6 +597,15 @@ export namespace LB::Engine {
             session_->route = {};
         }
 
+        /// <summary>
+        /// Order a slot's spell cast at an enemy, as picking it in the tactical pause and pressing
+        /// the slot's key does (tools and tests: the balance bot aims at a summoner)
+        /// </summary>
+        void OrderCastAt(std::size_t slot, std::uint32_t enemy) noexcept {
+            session_->order = PlayerOrder{ OrderKind::Cast, {}, enemy, slot };
+            session_->route = {};
+        }
+
         // What the camera can see, generously: its distance times this, plus a margin (tiles) for
         // tall walls whose feet are just off screen
         static constexpr float ViewDistanceFactor = 1.5f;

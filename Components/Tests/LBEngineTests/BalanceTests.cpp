@@ -65,13 +65,18 @@ namespace {
     void TraceDeath(const GameEngine& engine) {
         const auto at = engine.GetPlayerPosition();
         std::map<std::string, std::int32_t> near;
+        std::string bossHealth;
         for (const auto& enemy : engine.GetEncounter().GetEnemies()) {
             const bool awake = enemy.state == EnemyState::Chasing || enemy.state == EnemyState::Attacking;
             if (!enemy.IsTargetable() || !awake || Encounter::Distance(at, enemy.position) > 8.0f || !enemy.definition) continue;
             ++near[enemy.definition->key];
+            if (enemy.definition->boss) {   // how close the fight was
+                bossHealth = std::format(" (boss at {}/{})", enemy.hitPoints, enemy.maxHitPoints);
+            }
         }
         std::string around;
         for (const auto& [id, count] : near) around += " " + id + " x" + std::to_string(count);
+        around += bossHealth;
         std::printf("[ DEATH    ] cycle %d depth %d, level %d, %d hit points, %d allies:%s\n", engine.GetCycle(), engine.GetDepth(), PlayerLevel(engine),
                     PlayerMaxHitPoints(engine), static_cast<std::int32_t>(engine.GetAllies().Allies().size()), around.c_str());
     }
@@ -150,7 +155,11 @@ namespace {
                 if (pending_) {
                     Release();
                     if (!engine_.IsPlayerAttacking()) {
-                        TapKey(engine_, Keys::FromChar(static_cast<char>('1' + *pending_)));
+                        // At a summoner when it can be (picked in the tactical pause, as a player
+                        // would): a key aims at the nearest, and the Cleric's Smite went into the
+                        // Necromancer's endless minions until its mana ran out (seed 2, 14 deaths)
+                        if (const auto* summoner = SummonerInReach(*pending_)) engine_.OrderCastAt(*pending_, summoner->id);
+                        else TapKey(engine_, Keys::FromChar(static_cast<char>('1' + *pending_)));
                         pending_.reset();
                     }
                     return;
@@ -223,6 +232,21 @@ namespace {
                 }
             }
             return best;
+        }
+
+        // A summoner awake, in sight, and in reach of a slot's aimed damage spell
+        const Enemy* SummonerInReach(std::size_t slot) const {
+            const auto bar = engine_.GetSpellBar();
+            if (slot >= bar.size()) return nullptr;
+            const auto& spell = *bar[slot];
+            if (spell.IsHeal() || !(spell.IsMissile() || spell.NeedsTarget())) return nullptr;
+            const auto at = engine_.GetPlayerPosition();
+            for (const auto& enemy : engine_.GetEncounter().GetEnemies()) {
+                const bool awake = enemy.state == EnemyState::Chasing || enemy.state == EnemyState::Attacking;
+                if (!enemy.IsTargetable() || !awake || !enemy.definition || !enemy.definition->IsSummoner()) continue;
+                if (Encounter::Distance(at, enemy.position) <= spell.range * 0.9f && engine_.GetWorld().LineOfSight(at, enemy.position)) return &enemy;
+            }
+            return nullptr;
         }
 
         // The ability bar: heals when hurt, the rest at a foe in range; the big ones (with a
@@ -479,15 +503,15 @@ namespace {
 
     // Every class clears the first tier, its boss included, in time. The bot charges in and sets up
     // no sneak attacks, so it dies more than a player would: the cap catches a class that got much
-    // harder (at the last pass: Warrior 0, Mage 1, Rogue 10, Cleric 4 deaths, level 5; 5 to 13
-    // minutes; over six seeds the Warrior, Mage, and Cleric died 0 to 15 times. On seed 2 the
-    // Cleric needs more than the 20 minutes at the Necromancer: a borderline run any small change
-    // tips either way)
+    // harder (at the last pass: Warrior 0, Mage 3, Rogue 13, Cleric 0, Necromancer 0 deaths, level
+    // 5; 4.0 to 10.6 minutes; over six seeds the others died 0 to 7 times. On seed 2 the Cleric
+    // once died 14 times at the Necromancer and ran out of time: its Smites went into the raised
+    // minions, the nearest, until its mana ran out; the bot now aims at the summoner)
     constexpr std::int32_t RestingPlace = GameEngine::BossFloorInterval + 1;
     constexpr float BudgetMinutes = 20.0f;
     constexpr std::int32_t MostDeaths = 15;
     // The bot's Rogue sets up no sneak attacks (the class's strength): it dies most, and varies most
-    // with the floors' layouts (5 to 26 deaths over six seeds)
+    // with the floors' layouts (5 to 25 deaths over six seeds)
     constexpr std::int32_t MostRogueDeaths = 35;
 }
 
@@ -526,8 +550,8 @@ TEST(BalanceTests, Necromancer_ClearsTheFirstTier) {
 namespace {
     constexpr std::int32_t SecondRestingPlace = 2 * GameEngine::BossFloorInterval + 1;
     constexpr float SecondBudgetMinutes = 30.0f;
-    // At the last pass: Warrior 0, Mage 3, Rogue 10, Cleric 4 deaths, level 10, 10 to 24 minutes;
-    // over six seeds the Warrior, Mage, and Cleric died 0 to 22 times, the Rogue 5 to 26
+    // At the last pass: Warrior 0, Mage 12, Rogue 13, Cleric 0, Necromancer 0 deaths, level 9 or
+    // 10, 9.4 to 17.7 minutes; over six seeds the others died 0 to 12 times, the Rogue 5 to 25
     constexpr std::int32_t MostSecondTierDeaths = 30;
     constexpr std::int32_t MostRogueSecondTierDeaths = 40;
 }
@@ -566,8 +590,9 @@ TEST(BalanceTests, Necromancer_ClearsTheSecondTier) {
 namespace {
     constexpr std::int32_t ThirdRestingPlace = 3 * GameEngine::BossFloorInterval + 1;
     constexpr float ThirdBudgetMinutes = 45.0f;
-    // At the last pass: Warrior 0, Mage 4, Rogue 10, Cleric 4 deaths, level 14 (the third item
-    // tier's levels), 18 to 38 minutes; over six seeds 0 to 29 deaths
+    // At the last pass: Warrior 0, Mage 12, Rogue 13, Cleric 0, Necromancer 0 deaths, level 14
+    // (the third item tier's levels), 16.7 to 29.5 minutes; over six seeds 0 to 25 deaths, the
+    // Cleric slowest (29.5 to 38.4 minutes)
     constexpr std::int32_t MostThirdTierDeaths = 45;
 }
 
@@ -607,8 +632,8 @@ TEST(BalanceTests, Necromancer_ClearsTheThirdTier) {
 namespace {
     constexpr std::int32_t FourthRestingPlace = 4 * GameEngine::BossFloorInterval + 1;
     constexpr float FourthBudgetMinutes = 60.0f;
-    // At the last pass: Warrior 0, Mage 4, Rogue 10, Cleric 4 deaths, level 19 (the cap is 20),
-    // 23 to 51 minutes; over six seeds 0 to 35 deaths, 22 to 59 minutes
+    // At the last pass: Warrior 0, Mage 12, Rogue 13, Cleric 0, Necromancer 0 deaths, level 19
+    // (the cap is 20); over six seeds 0 to 25 deaths, 22.4 to 52.5 minutes (the Cleric 41.4 to 52.5)
     constexpr std::int32_t MostFourthTierDeaths = 60;
     // From the fourth resting place to the victory. The hall's boss starts over whenever the hero
     // falls, so it must be won in one life. At the last pass (450 hit points): Warrior 1.3, Mage

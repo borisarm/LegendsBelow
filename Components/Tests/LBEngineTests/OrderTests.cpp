@@ -127,3 +127,21 @@ TEST(OrderTests, WhilePaused_ASpellKeyOrdersACastAtThePickedEnemy) {
     const auto* enemy = engine.GetEncounter().FindEnemy(id);
     EXPECT_GT(missile.direction.x * (enemy->position.x - engine.GetPlayerPosition().x), 0.0f);   // toward it
 }
+
+TEST(OrderTests, OrderCastAt_CastsAtThatEnemyNotTheNearest) {
+    GameEngine engine;
+    InitializeMage(engine);
+    engine.SpawnEnemy(GameEngine::LightEnemy, { 3.0f, 0.0f });
+    const auto far = *engine.SpawnEnemy(GameEngine::LightEnemy, { -6.0f, 0.0f });
+
+    engine.OrderCastAt(0, far);
+    engine.Tick(OneSixtieth);
+    ASSERT_TRUE(engine.IsPlayerCasting());
+    const auto& bolt = *engine.GetSpellBar()[0];
+    RunSteps(engine, static_cast<int>(bolt.castTimeSeconds * 60.0f) + 1);
+    ASSERT_FALSE(engine.GetEncounter().GetProjectiles().empty());
+    const auto& missile = engine.GetEncounter().GetProjectiles()[0];
+    const auto* enemy = engine.GetEncounter().FindEnemy(far);
+    EXPECT_GT(missile.direction.x * (enemy->position.x - engine.GetPlayerPosition().x), 0.0f);   // west, at the far one
+    EXPECT_EQ(engine.GetPlayerOrder().kind, GameEngine::OrderKind::None);                         // a cast ends the order
+}
