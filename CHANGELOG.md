@@ -4,6 +4,18 @@ All notable changes to LegendsBelow. Dates are commit dates.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
+The first version: a full run can be won, and the game is played on, in New Game+.
+
+- Five classes (Warrior, Mage, Rogue, Cleric, Necromancer), each with its own bar of spells or abilities, a path chosen at level 5, and gear by item tier.
+- Fourteen generated floors in four tiers (the crypts, the caves, the ruins, the Archive), a boss every third floor, a resting place after each tier (merchant, shrine, companions for hire), and the First Archivist on the last floor; then New Game+, a new mutator each cycle.
+- Floors with objectives and bounties, locked gates and keys, secret walls, candle puzzles, levers, chasms and cranks, waystones, spike traps, and a codex of lore; a legacy across runs with boons for new heroes.
+- Real-time combat with a tactical pause, status effects, companions, and a balance bot that plays every class through the run over six seeds (no balance test fails).
+- Title and pause menus, options, rebindable controls, three save slots, autosave and quick save; music, sounds, shadows, particles; the interface scales with the window and keeps to a TV's safe area.
+- Windows packaging with `LegendsBelow/PackageLayout.ps1`; CI builds and tests Debug, Release, AddressSanitizer, static analysis, and coverage.
+
+
 ### Added
 - **The Rogue's Smoke Bomb opens at level 3, Fan of Knives at level 5** (were 5 and 3; spells.json `requiredLevel`; the bar in classes.json swaps them too, so key 3 is the one that opens first). 40 of the Rogue's 46 deaths in the first tier (six seeds) came on depth 3, at levels 3 and 4, against mixed packs of skeletons (a mage, a rogue, warriors, a golem) and the Necromancer; Smoke Bomb, which blinds everything around (every blow on them a sneak attack), came only after that floor. Bot changes did not help: Shadowstep only onto a foe standing alone, then standing through the sneak window instead of kiting (52 deaths), Evasion (48), or daggers without the bow (60, and seed 7 stuck at the boss). `GrowthTests.LevelUp_ABannerWithWhatWasGained` now expects "New: Smoke Bomb" at level 3.
 - **Bodies go around props they walk into head-on** (`WorldMap::Move`, `HeadOnCosine`, `HeadOnSine`): a step almost straight at a prop's middle was undone by the push back out, so a body stood pinned against it; now it turns along the prop's edge by the step's length, to the side the step leans to (the left when dead on), or the other side when a wall is there. Props block bodies but not sight, and the flow field does not see them, so an enemy could stand pinned for good against a pillar with the hero on its other side: with the Smoke Bomb change above the balance bot's Rogue stood over an hour so on seed 3, depth 8, behind a pillar from a skeleton rogue. The hero, enemies, and companions all move by it. `WorldMapTests.Move_HeadOnIntoAProp_GoesAroundIt`, `Move_HeadOnIntoAPropByAWall_GoesTheOpenWay`, `Move_StillNeverIntoAProp`.

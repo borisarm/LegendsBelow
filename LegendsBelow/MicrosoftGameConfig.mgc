@@ -6,7 +6,7 @@
 
   <Identity Name="LegendsBelow"
             Publisher="CN=Publisher"
-            Version="1.0.0.0"/>
+            Version="0.1.0.0"/>
 
   <ExecutableList>
     <Executable Name="LegendsBelow.exe"

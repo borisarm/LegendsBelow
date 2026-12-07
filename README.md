@@ -11,6 +11,7 @@ An isometric, D&D-inspired dungeon crawler for Xbox and Windows, built on a cust
 | **Language** | C++20 with modules |
 | **Graphics** | DirectX 12 |
 | **Architecture** | Layered / clean architecture with domain-driven design |
+| **Version** | 0.1.0 (see [CHANGELOG.md](CHANGELOG.md)) |
 
 ## Screenshots
 
